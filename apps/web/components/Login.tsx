@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { ApiError, STATION_ID, api, setToken } from "../lib/api";
+import { useEffect, useState } from "react";
+import { ApiError, STATIONS, api, getStation, saveStation, setToken } from "../lib/api";
 import type { LoginResult } from "../lib/types";
 import { Logo } from "./Brand";
 
@@ -10,6 +10,8 @@ export function Login({ onLogin }: { onLogin: (s: LoginResult) => void }) {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [station, setStation] = useState(STATIONS[0]!.id);
+  useEffect(() => setStation(getStation()), []);
 
   const submit = async (e: React.FormEvent): Promise<void> => {
     e.preventDefault();
@@ -19,8 +21,9 @@ export function Login({ onLogin }: { onLogin: (s: LoginResult) => void }) {
       const r = await api<LoginResult>("POST", "/auth/login", {
         username,
         password,
-        stationId: STATION_ID,
+        stationId: station,
       });
+      saveStation(station);
       setToken(r.token);
       onLogin(r);
     } catch (err) {
@@ -46,6 +49,14 @@ export function Login({ onLogin }: { onLogin: (s: LoginResult) => void }) {
         <form onSubmit={submit}>
           <h2>Acesse sua conta</h2>
           <p className="small">Informe seu usuário e senha para continuar.</p>
+          <label htmlFor="st">Posto de trabalho</label>
+          <select id="st" value={station} onChange={(e) => setStation(e.target.value)}>
+            {STATIONS.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.name}
+              </option>
+            ))}
+          </select>
           <label htmlFor="u">Usuário</label>
           <input
             id="u"

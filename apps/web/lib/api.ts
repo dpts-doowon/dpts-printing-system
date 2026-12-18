@@ -1,6 +1,29 @@
 export const API_URL = process.env["NEXT_PUBLIC_API_URL"] ?? "http://localhost:3001";
 export const STATION_ID = process.env["NEXT_PUBLIC_STATION_ID"] ?? "st-1";
 
+/** Postos disponíveis para escolha no login. O posto escolhido fica gravado neste computador. */
+export const STATIONS: { id: string; name: string }[] = [
+  { id: "st-1", name: "Posto 01" },
+  { id: "st-2", name: "Posto 02" },
+];
+const STATION_KEY = "dpts.station";
+export const getStation = (): string => {
+  try {
+    const v = globalThis.localStorage?.getItem(STATION_KEY);
+    if (v && STATIONS.some((s) => s.id === v)) return v;
+  } catch {
+    /* sem armazenamento local: usa o padrão */
+  }
+  return STATION_ID;
+};
+export const saveStation = (id: string): void => {
+  try {
+    globalThis.localStorage?.setItem(STATION_KEY, id);
+  } catch {
+    /* ignora */
+  }
+};
+
 export class ApiError extends Error {
   constructor(
     public status: number,
